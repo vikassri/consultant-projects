@@ -117,8 +117,8 @@ function renderTextBlock(label, text) {
 }
 
 function renderProjectCard(project, index) {
-  const meta = CATEGORY_META[project.category] || { icon: '📁', label: project.category }
-  const offloads = [...(project.offloadTargets || []), project.offloadOther].filter(Boolean)
+  const sourceSystems = [...(project.sourceSystems || project.offloadTargets || []), project.sourceSystemOther || project.offloadOther].filter(Boolean)
+  const tools = [...(project.toolsFrameworks || []), project.toolFrameworkOther].filter(Boolean)
 
   return `
     <article class="portfolio-project" style="--delay: ${index * 0.06}s">
@@ -128,12 +128,11 @@ function renderProjectCard(project, index) {
       <div class="portfolio-project__card">
         <header class="portfolio-project__header">
           <div>
-            <span class="portfolio-project__category">
-              <span aria-hidden="true">${meta.icon}</span>
-              ${escapeHtml(meta.label)}
-            </span>
+            ${project.isPrivate ? '<span class="portfolio-private-badge">Private project</span>' : ''}
             <h3 class="portfolio-project__title">${escapeHtml(project.projectName)}</h3>
-            <p class="portfolio-project__customer">${escapeHtml(project.customerName)}</p>
+            <p class="portfolio-project__customer">${project.isPrivate
+              ? (project.customerName ? escapeHtml(project.customerName) : 'Personal / private')
+              : escapeHtml(project.customerName || '—')}</p>
           </div>
           <time class="portfolio-project__dates">${escapeHtml(formatDateRange(project.startDate, project.endDate))}</time>
         </header>
@@ -141,32 +140,32 @@ function renderProjectCard(project, index) {
         <div class="portfolio-project__meta">
           ${project.geo ? `<span class="portfolio-meta-pill">📍 ${escapeHtml(project.geo)}</span>` : ''}
           ${project.cloudProvider ? `<span class="portfolio-meta-pill">☁️ ${escapeHtml(project.cloudProvider)}</span>` : ''}
+          ${project.technicalUseCase ? `<span class="portfolio-meta-pill">🔧 ${escapeHtml(project.technicalUseCase)}</span>` : ''}
+          ${project.functionalUseCase ? `<span class="portfolio-meta-pill">🎯 ${escapeHtml(project.functionalUseCase)}</span>` : ''}
         </div>
 
-        ${project.deploymentEnvironments?.length ? `
+        ${(project.clouderaEngines || project.solutionAreas)?.length ? `
           <section class="portfolio-section">
-            <h4>Where delivered</h4>
-            ${renderChipList(project.deploymentEnvironments, 'neutral')}
+            <h4>Cloudera engines</h4>
+            ${renderChipList(project.clouderaEngines || project.solutionAreas, 'orange')}
           </section>
         ` : ''}
 
-        ${project.solutionAreas?.length ? `
+        ${tools.length ? `
           <section class="portfolio-section">
-            <h4>Cloudera solutions &amp; tools</h4>
-            ${renderChipList(project.solutionAreas, 'orange')}
+            <h4>Tools / framework</h4>
+            ${renderChipList(tools, 'neutral')}
           </section>
         ` : ''}
 
-        ${offloads.length ? `
+        ${sourceSystems.length ? `
           <section class="portfolio-section">
-            <h4>Offload / migration</h4>
-            ${renderChipList(offloads, 'navy')}
+            <h4>Migrated from / source system</h4>
+            ${renderChipList(sourceSystems, 'navy')}
           </section>
         ` : ''}
 
-        ${renderTextBlock('Use case / business problem', project.useCase)}
         ${renderTextBlock('What they did', project.responsibilities)}
-        ${renderTextBlock('Skills & tools', project.skillsTools)}
 
         ${project.projectLink ? `
           <footer class="portfolio-project__footer">
@@ -181,24 +180,18 @@ function renderProjectCard(project, index) {
 
 function renderPortfolio(submission) {
   const projectCount = submission.projects?.length || 0
-  document.title = `${submission.employeeName} · Consultant Portfolio`
+  const displayName = submission.employeeName || submission.employeeEmail || 'Consultant'
+  document.title = `${displayName} · Consultant Portfolio`
 
   contentEl.innerHTML = `
     <header class="portfolio-hero">
       <p class="eyebrow">Professional Services</p>
-      <h1 class="portfolio-hero__name">${escapeHtml(submission.employeeName)}</h1>
+      <h1 class="portfolio-hero__name">${escapeHtml(displayName)}</h1>
       <div class="portfolio-hero__meta">
-        ${submission.primaryGeo ? `<span class="portfolio-hero__pill">🌍 ${escapeHtml(submission.primaryGeo)}</span>` : ''}
         ${submission.employeeEmail ? `<a class="portfolio-hero__pill portfolio-hero__pill--link" href="mailto:${escapeHtml(submission.employeeEmail)}">${escapeHtml(submission.employeeEmail)}</a>` : ''}
         <span class="portfolio-hero__pill">${projectCount} project${projectCount === 1 ? '' : 's'}</span>
         <span class="portfolio-hero__pill portfolio-hero__pill--muted">Submitted ${escapeHtml(formatDate(submission.submittedAt))}</span>
       </div>
-      ${submission.notes ? `
-        <div class="portfolio-hero__notes">
-          <h2>Background</h2>
-          <p>${escapeHtml(submission.notes).replace(/\n/g, '<br>')}</p>
-        </div>
-      ` : ''}
     </header>
 
     <section class="portfolio-timeline" aria-label="Project timeline">

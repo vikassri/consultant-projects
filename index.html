@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -35,68 +35,49 @@
           <h2>Help us capture what you know</h2>
         </div>
         <p class="intro-lead">
-          Share <strong>Cloudera App/Solutions work</strong> on <strong>CDP</strong> across your Geo(s) — Data Service, public cloud (AWS/Azure/GCP), or on-prem. Rich detail helps staffing, proposals, and our collective credentials library.
+          Build a shared view of PS strength — what we know, what we’ve delivered, and what we can bring to customers.
         </p>
-        <div class="tip-pills" role="list">
-          <span class="tip-pill" role="listitem">CDP · Data Hub · SDX</span>
-          <span class="tip-pill" role="listitem">NiFi · CDE · Spark · Iceberg</span>
-          <span class="tip-pill" role="listitem">CML · GenAI · AI Agents</span>
-          <span class="tip-pill" role="listitem">Ranger · Knox · Migration</span>
-        </div>
+        <ul class="intro-capabilities">
+          <li>
+            <strong>Our capability</strong>
+            <span>Cloudera engines, tools, and frameworks you work with</span>
+          </li>
+          <li>
+            <strong>What we’ve done</strong>
+            <span>Customer engagements and private projects — migrations, use cases, outcomes</span>
+          </li>
+          <li>
+            <strong>What we can do for customers</strong>
+            <span>Credentials for staffing, proposals, and matching the right consultants to the right work</span>
+          </li>
+        </ul>
       </div>
 
       <nav class="progress-rail" aria-label="Form progress">
-        <div class="progress-step is-active" data-step="profile">
+        <div class="progress-step is-active" data-step="email">
           <span class="progress-step__dot">1</span>
-          <span class="progress-step__label">Profile</span>
+          <span class="progress-step__label">Sign in</span>
         </div>
         <div class="progress-rail__line"><span class="progress-rail__fill" id="progressFill"></span></div>
         <div class="progress-step" data-step="projects">
           <span class="progress-step__dot">2</span>
           <span class="progress-step__label">Projects</span>
         </div>
-        <div class="progress-rail__line"></div>
-        <div class="progress-step" data-step="submit">
-          <span class="progress-step__dot">3</span>
-          <span class="progress-step__label">Submit</span>
-        </div>
       </nav>
 
       <form id="surveyForm" class="survey-form" novalidate>
-        <div class="panel profile-section" id="section-profile">
+        <div class="panel login-section" id="section-login">
           <div class="panel__header">
-            <span class="panel__icon" aria-hidden="true">👤</span>
+            <span class="panel__icon" aria-hidden="true">✉️</span>
             <div>
-              <h2 class="panel__title">Your details</h2>
-              <p class="panel__desc">Like the header on a resume</p>
+              <h2 class="panel__title">Sign in with work email</h2>
+              <p class="panel__desc">We use your email to associate projects with you</p>
             </div>
           </div>
-          <div class="field-grid field-grid--3">
-            <label class="field" for="employeeName">
-              <span class="field__label">Employee name <span class="required">*</span></span>
-              <input id="employeeName" name="employeeName" type="text" autocomplete="name" required maxlength="120" placeholder="Your full name">
-            </label>
-            <label class="field" for="employeeEmail">
-              <span class="field__label">Work email <span class="optional">optional</span></span>
-              <input id="employeeEmail" name="employeeEmail" type="email" autocomplete="email" maxlength="160" placeholder="you@company.com">
-            </label>
-            <label class="field" for="primaryGeo">
-              <span class="field__label">Your Geo(s) <span class="required">*</span></span>
-              <input id="primaryGeo" name="primaryGeo" type="text" required maxlength="120" placeholder="AMER, EMEA, APAC, India…">
-            </label>
-          </div>
-          <div class="field field--polish">
-            <div class="field__label-row">
-              <span class="field__label">Background notes <span class="optional">optional</span></span>
-              <button type="button" class="btn-polish" data-polish-type="notes" aria-label="Polish background notes with AI">
-                <svg class="btn-polish__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1l1.2 3.8H12L9.4 7.2l1.2 3.8L7 9.6 3.4 11l1.2-3.8L2 4.8h3.8L7 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
-                Polish
-              </button>
-            </div>
-            <textarea id="notes" name="notes" rows="2" maxlength="2000" data-polish-type="notes" placeholder="CDP certifications, CDF/CML focus, regions, solution specialties…"></textarea>
-            <span class="field__hint polish-min-hint hidden" data-polish-min-hint aria-live="polite"></span>
-            <p class="polish-feedback hidden" data-polish-feedback aria-live="polite"></p>
-          </div>
+          <label class="field" for="employeeEmail">
+            <span class="field__label">Work email <span class="required">*</span></span>
+            <input id="employeeEmail" name="employeeEmail" type="email" autocomplete="email" required maxlength="160" placeholder="you@cloudera.com">
+          </label>
         </div>
 
         <div class="projects-header">
@@ -167,9 +148,8 @@
         <table class="admin-table">
           <thead>
             <tr>
-              <th>Consultant</th>
-              <th>Geo</th>
               <th>Email</th>
+              <th>Name</th>
               <th>Projects</th>
               <th>Submitted</th>
               <th>Portfolio</th>
@@ -182,6 +162,7 @@
 
     <footer class="site-footer">
       <button id="adminLink" class="footer-link" type="button">Admin</button>
+      <p class="site-footer__credit">Created by Vikas Srivastava</p>
     </footer>
   </div>
 
@@ -205,10 +186,19 @@
           </button>
         </div>
 
+        <label class="private-project-toggle">
+          <input type="checkbox" data-field="isPrivate">
+          <span class="private-project-toggle__box" aria-hidden="true"></span>
+          <span class="private-project-toggle__text">
+            <strong>Private / personal project</strong>
+            <small>Side projects, labs, demos — customer name optional</small>
+          </span>
+        </label>
+
         <div class="field-grid">
-          <label class="field">
-            <span class="field__label">Customer name <span class="required">*</span></span>
-            <input data-field="customerName" type="text" required maxlength="160" placeholder="Customer or account name">
+          <label class="field" data-customer-field>
+            <span class="field__label">Customer name <span class="required customer-required">*</span></span>
+            <input data-field="customerName" type="text" maxlength="160" placeholder="Customer or account name">
           </label>
           <label class="field">
             <span class="field__label">Project name <span class="required">*</span></span>
@@ -219,7 +209,7 @@
         <div class="field-grid">
           <label class="field">
             <span class="field__label">Geo for this project</span>
-            <input data-field="geo" type="text" maxlength="120" placeholder="Defaults to your Geo(s)">
+            <input data-field="geo" type="text" maxlength="120" placeholder="AMER, EMEA, APAC…">
           </label>
           <label class="field">
             <span class="field__label">Cloud / environment</span>
@@ -240,59 +230,71 @@
         </div>
 
         <fieldset class="chip-fieldset">
-          <legend class="field__label">Where delivered (CDP)</legend>
+          <legend class="field__label">Cloudera engines</legend>
+          <p class="field__hint chip-fieldset__hint">CDE, CDW, CML, NiFi, etc.</p>
           <div class="chip-grid">
-            <label class="chip"><input type="checkbox" data-field="deployment" value="Data Service (DS)"><span>Data Service (DS)</span></label>
-            <label class="chip"><input type="checkbox" data-field="deployment" value="CDP Public Cloud"><span>CDP Public Cloud</span></label>
-            <label class="chip"><input type="checkbox" data-field="deployment" value="CDP Private Cloud"><span>CDP Private Cloud</span></label>
-            <label class="chip"><input type="checkbox" data-field="deployment" value="On-premise"><span>On-premise</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="clouderaEngine" value="CDE"><span>CDE</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="clouderaEngine" value="CDW"><span>CDW</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="clouderaEngine" value="CML"><span>CML</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="clouderaEngine" value="DataFlow/NiFi"><span>DataFlow / NiFi</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="clouderaEngine" value="CSP"><span>CSP</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="clouderaEngine" value="CDP Platform"><span>CDP Platform</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="clouderaEngine" value="Data Lake/Ozone/Iceberg"><span>Data Lake / Ozone / Iceberg</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="clouderaEngine" value="SDX/Ranger/Knox"><span>SDX / Ranger / Knox</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="clouderaEngine" value="GenAI Agents"><span>GenAI Agents</span></label>
           </div>
         </fieldset>
 
         <fieldset class="chip-fieldset">
-          <legend class="field__label">Cloudera solutions &amp; tools</legend>
+          <legend class="field__label">Tools / framework</legend>
+          <p class="field__hint chip-fieldset__hint">Flink, Spark, Kafka, etc.</p>
           <div class="chip-grid">
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CDP Platform"><span>CDP Platform</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="DataFlow/NiFi"><span>DataFlow / NiFi</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CDE"><span>CDE (Data Engineering)</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CDW"><span>CDW (Warehouse)</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CML"><span>CML (Machine Learning)</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CSP/Flink"><span>CSP / Flink</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="Data Lake"><span>Data Lake · Ozone · Iceberg</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="SDX Security"><span>SDX · Ranger · Knox</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="GenAI Agents"><span>GenAI Agents</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="ETL/Spark"><span>ETL / Spark</span></label>
-            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="App/Solutions"><span>App / Solutions</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="chip-fieldset">
-          <legend class="field__label">Offload / migration targets</legend>
-          <div class="chip-grid">
-            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Databricks"><span>Databricks</span></label>
-            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Snowflake"><span>Snowflake</span></label>
-            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Teradata"><span>Teradata</span></label>
-            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="DataStage"><span>DataStage</span></label>
-            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Confluent"><span>Confluent</span></label>
-            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Legacy Hadoop"><span>Legacy Hadoop</span></label>
-            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Other"><span>Other</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Spark"><span>Spark</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Flink"><span>Flink</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Kafka"><span>Kafka</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Iceberg"><span>Iceberg</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Hive"><span>Hive</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Impala"><span>Impala</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="NiFi"><span>NiFi</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Python"><span>Python</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Scala"><span>Scala</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="dbt"><span>dbt</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Airflow"><span>Airflow</span></label>
+            <label class="chip"><input type="checkbox" data-field="toolFramework" value="Other"><span>Other</span></label>
           </div>
           <label class="field field--compact">
-            <span class="field__label">Other target</span>
-            <input data-field="offloadOther" type="text" maxlength="300" placeholder="Oracle, Redshift, Synapse, Informatica…">
+            <span class="field__label">Other tools</span>
+            <input data-field="toolFrameworkOther" type="text" maxlength="300" placeholder="Trino, Presto, Ray, LangChain…">
           </label>
         </fieldset>
 
-        <div class="field field--polish">
-          <div class="field__label-row">
-            <span class="field__label">Use case / business problem</span>
-            <button type="button" class="btn-polish" data-polish-type="useCase" aria-label="Polish use case with AI">
-              <svg class="btn-polish__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1l1.2 3.8H12L9.4 7.2l1.2 3.8L7 9.6 3.4 11l1.2-3.8L2 4.8h3.8L7 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
-              Polish
-            </button>
+        <fieldset class="chip-fieldset">
+          <legend class="field__label">Migrated from / source system</legend>
+          <div class="chip-grid">
+            <label class="chip chip--navy"><input type="checkbox" data-field="sourceSystem" value="Databricks"><span>Databricks</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="sourceSystem" value="Snowflake"><span>Snowflake</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="sourceSystem" value="Teradata"><span>Teradata</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="sourceSystem" value="Legacy Hadoop"><span>Legacy Hadoop</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="sourceSystem" value="DataStage"><span>DataStage</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="sourceSystem" value="Confluent"><span>Confluent</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="sourceSystem" value="Oracle"><span>Oracle</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="sourceSystem" value="Other"><span>Other</span></label>
           </div>
-          <textarea data-field="useCase" data-polish-type="useCase" rows="3" maxlength="4000" placeholder="What business problem was the customer trying to solve?"></textarea>
-          <p class="polish-feedback hidden" data-polish-feedback aria-live="polite"></p>
+          <label class="field field--compact">
+            <span class="field__label">Other source</span>
+            <input data-field="sourceSystemOther" type="text" maxlength="300" placeholder="Redshift, Synapse, Informatica…">
+          </label>
+        </fieldset>
+
+        <div class="field-grid">
+          <label class="field">
+            <span class="field__label">Technical use case</span>
+            <input data-field="technicalUseCase" type="text" maxlength="500" placeholder="e.g. Data Lakehouse, Real-time streaming platform">
+          </label>
+          <label class="field">
+            <span class="field__label">Functional use case</span>
+            <input data-field="functionalUseCase" type="text" maxlength="500" placeholder="e.g. Fraud detection, Customer 360">
+          </label>
         </div>
 
         <div class="field field--polish">
@@ -303,7 +305,7 @@
               Polish
             </button>
           </div>
-          <textarea data-field="responsibilities" data-polish-type="responsibilities" rows="4" maxlength="6000" placeholder="CDP deployment, NiFi flows, CDE pipelines, Ranger policies, migration runbooks, GenAI agent builds…"></textarea>
+          <textarea data-field="responsibilities" data-polish-type="responsibilities" rows="4" maxlength="6000" placeholder="Your role, deliverables, and outcomes on this engagement…"></textarea>
           <span class="char-hint" data-char-for="responsibilities"></span>
           <p class="polish-feedback hidden" data-polish-feedback aria-live="polite"></p>
         </div>
@@ -323,52 +325,10 @@
             <textarea data-field="projectLink" rows="2" maxlength="500" placeholder="https://github.com/org/repo · SharePoint folder · Confluence page · Google Drive link…"></textarea>
           </label>
         </fieldset>
-
-        <div class="field field--polish">
-          <div class="field__label-row">
-            <span class="field__label">Skills &amp; tools</span>
-            <button type="button" class="btn-polish" data-polish-type="skillsTools" aria-label="Polish skills and tools with AI">
-              <svg class="btn-polish__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1l1.2 3.8H12L9.4 7.2l1.2 3.8L7 9.6 3.4 11l1.2-3.8L2 4.8h3.8L7 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
-              Polish
-            </button>
-          </div>
-          <textarea data-field="skillsTools" data-polish-type="skillsTools" rows="2" maxlength="3000" placeholder="CDP, NiFi, Spark, Iceberg, Ozone, Ranger, Knox, CML, Kafka, Hive, Impala…"></textarea>
-          <p class="polish-feedback hidden" data-polish-feedback aria-live="polite"></p>
-        </div>
-
-        <fieldset class="category-fieldset">
-          <legend class="field__label">Primary category <span class="required">*</span></legend>
-          <div class="category-grid">
-            <label class="category-card" data-cat="Platform">
-              <input type="radio" data-field="category" name="" value="Platform" required>
-              <span class="category-card__icon">⚙️</span>
-              <span class="category-card__name">CDP Platform</span>
-              <span class="category-card__desc">Data Hub, SDX, Ranger, Knox, migration, ops</span>
-            </label>
-            <label class="category-card" data-cat="App">
-              <input type="radio" data-field="category" name="" value="App">
-              <span class="category-card__icon">📱</span>
-              <span class="category-card__name">App / Solutions</span>
-              <span class="category-card__desc">CDF apps, streaming, solution delivery</span>
-            </label>
-            <label class="category-card" data-cat="Data Prep/DE">
-              <input type="radio" data-field="category" name="" value="Data Prep/DE">
-              <span class="category-card__icon">🔄</span>
-              <span class="category-card__name">Data Prep / DE</span>
-              <span class="category-card__desc">CDE, NiFi, Spark, Iceberg, Ozone, offloads</span>
-            </label>
-            <label class="category-card" data-cat="AI">
-              <input type="radio" data-field="category" name="" value="AI">
-              <span class="category-card__icon">✨</span>
-              <span class="category-card__name">AI / GenAI</span>
-              <span class="category-card__desc">CML, AI Studios, RAG, GenAI agents</span>
-            </label>
-          </div>
-        </fieldset>
       </div>
     </article>
   </template>
 
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </body>
 </html>

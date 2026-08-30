@@ -46,6 +46,8 @@ let polishLimits = {
 let polishRemaining = { session: 5, cooldownMs: 0 }
 let polishCooldownTimer = null
 
+const CONSULTANT_EMAIL_KEY = 'consultantEmail'
+
 function countWords(text) {
   return text.trim().split(/\s+/).filter(Boolean).length
 }
@@ -183,9 +185,7 @@ async function handlePolishClick(button) {
   }
 
   const card = button.closest('.project-card')
-  const context = fieldType === 'notes'
-    ? { primaryGeo: document.getElementById('primaryGeo')?.value.trim() || '' }
-    : getProjectContext(card)
+  const context = getProjectContext(card)
 
   const originalText = textarea.value
   button.disabled = true
@@ -262,12 +262,11 @@ function bindPolishControls(root = document) {
 
 function getProjectContext(card) {
   if (!card) return {}
-  const category = card.querySelector('[data-field="category"]:checked')
   return {
     projectName: card.querySelector('[data-field="projectName"]')?.value.trim() || '',
     customerName: card.querySelector('[data-field="customerName"]')?.value.trim() || '',
-    category: category ? category.value : '',
-    primaryGeo: document.getElementById('primaryGeo')?.value.trim() || '',
+    technicalUseCase: card.querySelector('[data-field="technicalUseCase"]')?.value.trim() || '',
+    functionalUseCase: card.querySelector('[data-field="functionalUseCase"]')?.value.trim() || '',
   }
 }
 
@@ -329,32 +328,28 @@ function updateProjectCounter() {
 }
 
 function updateProgress() {
-  const name = document.getElementById('employeeName')?.value.trim()
-  const geo = document.getElementById('primaryGeo')?.value.trim()
+  const email = document.getElementById('employeeEmail')?.value.trim()
+  const hasValidEmail = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   const cards = projectsContainer.querySelectorAll('.project-card')
   let filledProjects = 0
 
   cards.forEach((card) => {
     const customer = card.querySelector('[data-field="customerName"]')?.value.trim()
     const project = card.querySelector('[data-field="projectName"]')?.value.trim()
-    const category = card.querySelector('[data-field="category"]:checked')
-    if (customer && project && category) filledProjects += 1
+    const isPrivate = card.querySelector('[data-field="isPrivate"]')?.checked
+    if (project && (isPrivate || customer)) filledProjects += 1
   })
 
   let step = 0
   let fillPct = 0
 
-  if (name && geo) {
+  if (hasValidEmail) {
     step = 1
-    fillPct = 33
+    fillPct = 40
   }
   if (step >= 1 && cards.length > 0) {
     step = 2
-    fillPct = 33 + Math.round((filledProjects / Math.max(cards.length, 1)) * 34)
-  }
-  if (step >= 2 && filledProjects === cards.length && cards.length > 0) {
-    step = 3
-    fillPct = 100
+    fillPct = 40 + Math.round((filledProjects / Math.max(cards.length, 1)) * 60)
   }
 
   progressSteps.forEach((el, idx) => {
@@ -370,13 +365,35 @@ function updateCardPreview(card) {
   if (!preview) return
   const name = card.querySelector('[data-field="projectName"]')?.value.trim()
   const customer = card.querySelector('[data-field="customerName"]')?.value.trim()
+  const isPrivate = card.querySelector('[data-field="isPrivate"]')?.checked
   if (name) {
-    preview.textContent = customer ? `${name} · ${customer}` : name
+    if (isPrivate) {
+      preview.textContent = customer ? `${name} · ${customer}` : `${name} · Private`
+    } else {
+      preview.textContent = customer ? `${name} · ${customer}` : name
+    }
     preview.classList.remove('is-empty')
   } else {
-    preview.textContent = 'Untitled project'
+    preview.textContent = isPrivate ? 'Private project' : 'Untitled project'
     preview.classList.add('is-empty')
   }
+}
+
+function syncPrivateProjectField(card) {
+  const isPrivate = card.querySelector('[data-field="isPrivate"]')?.checked
+  const customerInput = card.querySelector('[data-field="customerName"]')
+  const requiredMark = card.querySelector('.customer-required')
+
+  card.classList.toggle('is-private-project', Boolean(isPrivate))
+  if (customerInput) {
+    customerInput.placeholder = isPrivate
+      ? 'Optional — e.g. personal lab, demo, POC name'
+      : 'Customer or account name'
+    if (isPrivate) customerInput.removeAttribute('required')
+  }
+  if (requiredMark) requiredMark.classList.toggle('hidden', Boolean(isPrivate))
+  updateCardPreview(card)
+  updateProgress()
 }
 
 function bindCardInteractions(card) {
@@ -390,6 +407,10 @@ function bindCardInteractions(card) {
   card.querySelector('.btn-remove-project')?.addEventListener('click', (event) => {
     event.stopPropagation()
     handleRemoveProject(card)
+  })
+
+  card.querySelector('[data-field="isPrivate"]')?.addEventListener('change', () => {
+    syncPrivateProjectField(card)
   })
 
   ;['projectName', 'customerName'].forEach((field) => {
@@ -414,11 +435,6 @@ function bindCardInteractions(card) {
 }
 
 function bindProjectRadioGroups(card, index) {
-  const categoryName = `category-${index}`
-  card.querySelectorAll('[data-field="category"]').forEach((input) => {
-    input.name = categoryName
-  })
-
   const linkTypeName = `projectLinkType-${index}`
   card.querySelectorAll('[data-field="projectLinkType"]').forEach((input) => {
     input.name = linkTypeName
@@ -448,6 +464,7 @@ function createProjectCard({ collapseOthers = false } = {}) {
   bindCardInteractions(card)
   bindPolishControls(card)
   projectsContainer.appendChild(fragment)
+  syncPrivateProjectField(card)
 
   renumberProjects()
   updateRemoveButtons()
@@ -511,44 +528,47 @@ function readProjectFromCard(card) {
       const checked = card.querySelector(`[data-field="${field}"]:checked`)
       return checked ? checked.value : ''
     }
-    if (element.type === 'checkbox') return ''
+    if (element.type === 'checkbox' && field !== 'isPrivate') return ''
+    if (element.type === 'checkbox') return element.checked
     return element.value.trim()
   }
 
+  const isPrivate = Boolean(card.querySelector('[data-field="isPrivate"]')?.checked)
+
   return {
+    isPrivate,
     customerName: getValue('customerName'),
     projectName: getValue('projectName'),
     geo: getValue('geo'),
     cloudProvider: getValue('cloudProvider'),
     startDate: getValue('startDate'),
     endDate: getValue('endDate'),
-    useCase: getValue('useCase'),
+    technicalUseCase: getValue('technicalUseCase'),
+    functionalUseCase: getValue('functionalUseCase'),
     responsibilities: getValue('responsibilities'),
-    skillsTools: getValue('skillsTools'),
-    deploymentEnvironments: getCheckedValues(card, 'deployment'),
-    solutionAreas: getCheckedValues(card, 'solutionArea'),
-    offloadTargets: getCheckedValues(card, 'offloadTarget'),
-    offloadOther: getValue('offloadOther'),
+    clouderaEngines: getCheckedValues(card, 'clouderaEngine'),
+    toolsFrameworks: getCheckedValues(card, 'toolFramework'),
+    toolFrameworkOther: getValue('toolFrameworkOther'),
+    sourceSystems: getCheckedValues(card, 'sourceSystem'),
+    sourceSystemOther: getValue('sourceSystemOther'),
     projectLink: getValue('projectLink'),
     projectLinkType: getValue('projectLinkType'),
-    category: getValue('category'),
   }
 }
 
 function validateForm() {
   formError.textContent = ''
 
-  const employeeName = document.getElementById('employeeName').value.trim()
-  if (!employeeName) {
-    formError.textContent = 'Please enter your name.'
-    document.getElementById('employeeName').focus()
+  const employeeEmail = document.getElementById('employeeEmail').value.trim()
+  if (!employeeEmail) {
+    formError.textContent = 'Please enter your work email.'
+    document.getElementById('employeeEmail').focus()
     return null
   }
 
-  const primaryGeo = document.getElementById('primaryGeo').value.trim()
-  if (!primaryGeo) {
-    formError.textContent = 'Please enter your Geo(s).'
-    document.getElementById('primaryGeo').focus()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(employeeEmail)) {
+    formError.textContent = 'Enter a valid work email address.'
+    document.getElementById('employeeEmail').focus()
     return null
   }
 
@@ -561,29 +581,29 @@ function validateForm() {
   const projects = []
   for (const card of cards) {
     const project = readProjectFromCard(card)
-    if (!project.customerName || !project.projectName) {
-      formError.textContent = 'Each project needs a customer name and project name.'
+    if (!project.projectName) {
+      formError.textContent = 'Each project needs a name.'
+      card.dataset.expanded = 'true'
+      card.querySelector('.project-card__toggle')?.setAttribute('aria-expanded', 'true')
+      card.querySelector('[data-field="projectName"]')?.focus()
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return null
+    }
+    if (!project.isPrivate && !project.customerName) {
+      formError.textContent = 'Enter a customer name or mark the project as private/personal.'
       card.dataset.expanded = 'true'
       card.querySelector('.project-card__toggle')?.setAttribute('aria-expanded', 'true')
       card.querySelector('[data-field="customerName"]')?.focus()
       card.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return null
     }
-    if (!project.category) {
-      formError.textContent = 'Please select a category for each project.'
-      card.dataset.expanded = 'true'
-      card.querySelector('.project-card__toggle')?.setAttribute('aria-expanded', 'true')
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      return null
-    }
     projects.push(project)
   }
 
+  localStorage.setItem(CONSULTANT_EMAIL_KEY, employeeEmail)
+
   return {
-    employeeName,
-    employeeEmail: document.getElementById('employeeEmail').value.trim(),
-    primaryGeo,
-    notes: document.getElementById('notes').value.trim(),
+    employeeEmail,
     projects,
   }
 }
@@ -614,7 +634,7 @@ async function handleSubmit(event) {
     }
 
     const count = data.submission?.projects?.length || payload.projects.length
-    successMessage.textContent = `Saved ${count} project${count === 1 ? '' : 's'} for ${payload.employeeName}. Thank you!`
+    successMessage.textContent = `Saved ${count} project${count === 1 ? '' : 's'} for ${payload.employeeEmail}. Thank you!`
     showScreen('success')
   } catch (error) {
     formError.textContent = error instanceof Error ? error.message : 'Something went wrong.'
@@ -690,9 +710,8 @@ function renderAdminTable(submissions) {
     .map((submission) => {
       return `
         <tr>
-          <td>${escapeHtml(submission.employeeName)}</td>
-          <td>${escapeHtml(submission.primaryGeo || '—')}</td>
           <td>${escapeHtml(submission.employeeEmail || '—')}</td>
+          <td>${escapeHtml(submission.employeeName || '—')}</td>
           <td>${submission.projects.length}</td>
           <td>${formatDate(submission.submittedAt)}</td>
           <td>
@@ -712,24 +731,35 @@ function renderAdminTable(submissions) {
 
 function exportCsv(submissions) {
   const headers = [
-    'Employee Name', 'Employee Email', 'Primary Geo', 'Submitted At',
-    'Customer Name', 'Project Name', 'Project Geo', 'Cloud Provider',
-    'Deployment (DS/Cloud/On-prem)', 'Solution Areas', 'Offload Targets', 'Offload Other',
-    'Project Link Type', 'Project Link', 'From Date', 'To Date', 'Use Case', 'Responsibilities', 'Skills/Tools', 'Category',
+    'Employee Email', 'Employee Name', 'Submitted At',
+    'Private Project', 'Customer Name', 'Project Name', 'Project Geo', 'Cloud Provider',
+    'From Date', 'To Date',
+    'Cloudera Engines', 'Tools/Framework', 'Other Tools',
+    'Source Systems', 'Other Source',
+    'Technical Use Case', 'Functional Use Case',
+    'Responsibilities', 'Project Link Type', 'Project Link',
   ]
 
   const rows = [headers]
   for (const submission of submissions) {
     for (const project of submission.projects) {
       rows.push([
-        submission.employeeName, submission.employeeEmail || '', submission.primaryGeo || '',
-        submission.submittedAt || '', project.customerName, project.projectName,
+        submission.employeeEmail || '', submission.employeeName || '',
+        submission.submittedAt || '',
+        project.isPrivate ? 'Yes' : 'No',
+        project.customerName || '',
+        project.projectName,
         project.geo || '', project.cloudProvider || '',
-        formatList(project.deploymentEnvironments), formatList(project.solutionAreas),
-        formatList(project.offloadTargets), project.offloadOther || '', project.projectLinkType || '',
-        project.projectLink || '',
-        project.startDate || '', project.endDate || '', project.useCase || '',
-        project.responsibilities || '', project.skillsTools || '', project.category,
+        project.startDate || '', project.endDate || '',
+        formatList(project.clouderaEngines || project.solutionAreas),
+        formatList(project.toolsFrameworks),
+        project.toolFrameworkOther || '',
+        formatList(project.sourceSystems || project.offloadTargets),
+        project.sourceSystemOther || project.offloadOther || '',
+        project.technicalUseCase || project.useCase || '',
+        project.functionalUseCase || '',
+        project.responsibilities || '',
+        project.projectLinkType || '', project.projectLink || '',
       ])
     }
   }
@@ -791,9 +821,15 @@ adminBackBtn.addEventListener('click', () => showScreen('form'))
 adminLoginForm.addEventListener('submit', handleAdminLogin)
 exportCsvBtn.addEventListener('click', () => exportCsv(adminSubmissions))
 
-;['employeeName', 'primaryGeo'].forEach((id) => {
+;['employeeEmail'].forEach((id) => {
   document.getElementById(id)?.addEventListener('input', updateProgress)
 })
+
+const savedConsultantEmail = localStorage.getItem(CONSULTANT_EMAIL_KEY)
+const emailInput = document.getElementById('employeeEmail')
+if (savedConsultantEmail && emailInput && !emailInput.value) {
+  emailInput.value = savedConsultantEmail
+}
 
 if (window.location.hash === '#admin') showScreen('admin')
 
