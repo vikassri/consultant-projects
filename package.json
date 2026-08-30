@@ -1,0 +1,14 @@
+{
+  "name": "consultant-project-survey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Consultant project history survey — resume-style multi-project form with Supabase storage",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "dotenv": "^16.4.7"
+  }
+}

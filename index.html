@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloudera PS · Consultant Project Portfolio</title>
+  <meta name="description" content="Cloudera Professional Services — share your CDP project history.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--orange"></div>
+    <div class="ambient-orb ambient-orb--navy"></div>
+  </div>
+
+  <div class="app">
+    <header class="site-header">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="brand-dot"></span>
+        <span class="brand-wordmark">Cloudera</span>
+      </div>
+      <p class="eyebrow">Professional Services</p>
+      <h1 class="hero-title">Consultant project<br><em>portfolio</em></h1>
+      <p class="subtitle">CDP engagements across Data Service, public cloud, and on-prem — capture every project you remember.</p>
+    </header>
+
+    <!-- Survey form -->
+    <section id="screen-form" class="screen active" aria-label="Project history form">
+      <div class="intro-panel">
+        <div class="intro-panel__head">
+          <span class="intro-badge">Cloudera CDP · PS survey</span>
+          <h2>Help us capture what you know</h2>
+        </div>
+        <p class="intro-lead">
+          Share <strong>Cloudera App/Solutions work</strong> on <strong>CDP</strong> across your Geo(s) — Data Service, public cloud (AWS/Azure/GCP), or on-prem. Rich detail helps staffing, proposals, and our collective credentials library.
+        </p>
+        <div class="tip-pills" role="list">
+          <span class="tip-pill" role="listitem">CDP · Data Hub · SDX</span>
+          <span class="tip-pill" role="listitem">NiFi · CDE · Spark · Iceberg</span>
+          <span class="tip-pill" role="listitem">CML · GenAI · AI Agents</span>
+          <span class="tip-pill" role="listitem">Ranger · Knox · Migration</span>
+        </div>
+      </div>
+
+      <nav class="progress-rail" aria-label="Form progress">
+        <div class="progress-step is-active" data-step="profile">
+          <span class="progress-step__dot">1</span>
+          <span class="progress-step__label">Profile</span>
+        </div>
+        <div class="progress-rail__line"><span class="progress-rail__fill" id="progressFill"></span></div>
+        <div class="progress-step" data-step="projects">
+          <span class="progress-step__dot">2</span>
+          <span class="progress-step__label">Projects</span>
+        </div>
+        <div class="progress-rail__line"></div>
+        <div class="progress-step" data-step="submit">
+          <span class="progress-step__dot">3</span>
+          <span class="progress-step__label">Submit</span>
+        </div>
+      </nav>
+
+      <form id="surveyForm" class="survey-form" novalidate>
+        <div class="panel profile-section" id="section-profile">
+          <div class="panel__header">
+            <span class="panel__icon" aria-hidden="true">👤</span>
+            <div>
+              <h2 class="panel__title">Your details</h2>
+              <p class="panel__desc">Like the header on a resume</p>
+            </div>
+          </div>
+          <div class="field-grid field-grid--3">
+            <label class="field" for="employeeName">
+              <span class="field__label">Employee name <span class="required">*</span></span>
+              <input id="employeeName" name="employeeName" type="text" autocomplete="name" required maxlength="120" placeholder="Your full name">
+            </label>
+            <label class="field" for="employeeEmail">
+              <span class="field__label">Work email <span class="optional">optional</span></span>
+              <input id="employeeEmail" name="employeeEmail" type="email" autocomplete="email" maxlength="160" placeholder="you@company.com">
+            </label>
+            <label class="field" for="primaryGeo">
+              <span class="field__label">Your Geo(s) <span class="required">*</span></span>
+              <input id="primaryGeo" name="primaryGeo" type="text" required maxlength="120" placeholder="AMER, EMEA, APAC, India…">
+            </label>
+          </div>
+          <div class="field field--polish">
+            <div class="field__label-row">
+              <span class="field__label">Background notes <span class="optional">optional</span></span>
+              <button type="button" class="btn-polish" data-polish-type="notes" aria-label="Polish background notes with AI">
+                <svg class="btn-polish__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1l1.2 3.8H12L9.4 7.2l1.2 3.8L7 9.6 3.4 11l1.2-3.8L2 4.8h3.8L7 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                Polish
+              </button>
+            </div>
+            <textarea id="notes" name="notes" rows="2" maxlength="2000" data-polish-type="notes" placeholder="CDP certifications, CDF/CML focus, regions, solution specialties…"></textarea>
+            <p class="polish-feedback hidden" data-polish-feedback aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="projects-header">
+          <div>
+            <h3 class="projects-header__title">Project timeline</h3>
+            <p class="projects-header__desc">Add each engagement — oldest or newest first, your choice</p>
+          </div>
+          <div class="project-counter" aria-live="polite">
+            <span class="project-counter__num" id="projectCounterNum">1</span>
+            <span class="project-counter__label">project<span id="projectCounterPlural"></span></span>
+          </div>
+        </div>
+
+        <div id="projectsContainer" class="projects-container timeline" aria-live="polite"></div>
+
+        <div class="form-actions">
+          <button id="addProjectBtn" class="btn btn-ghost" type="button">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Add another project
+          </button>
+          <button id="submitBtn" class="btn btn-primary" type="submit">
+            <span class="btn__text">Submit project history</span>
+            <span class="btn__loader hidden" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <p id="formError" class="form-error" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- Success -->
+    <section id="screen-success" class="screen" aria-label="Submission confirmation">
+      <div class="success-card">
+        <div class="success-ring" aria-hidden="true">
+          <svg class="success-check" viewBox="0 0 52 52"><circle class="success-check__circle" cx="26" cy="26" r="24" fill="none"/><path class="success-check__path" fill="none" d="M14 27l8 8 16-16"/></svg>
+        </div>
+        <h2>Portfolio saved</h2>
+        <p id="successMessage" class="success-message">Your project history has been saved.</p>
+        <p class="success-note">Remembered another project later? Submit again anytime.</p>
+        <button id="submitAnotherBtn" class="btn btn-primary" type="button">Add more projects</button>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section id="screen-admin" class="screen" aria-label="Admin dashboard">
+      <div class="admin-header panel">
+        <div>
+          <p class="eyebrow">Admin</p>
+          <h2>All submissions</h2>
+          <p id="adminSummary" class="admin-summary">Sign in to view responses.</p>
+        </div>
+        <div class="admin-actions">
+          <button id="exportCsvBtn" class="btn btn-ghost" type="button" disabled>Export CSV</button>
+          <button id="adminBackBtn" class="btn btn-ghost" type="button">← Back</button>
+        </div>
+      </div>
+
+      <form id="adminLoginForm" class="admin-login panel">
+        <label class="field" for="adminToken">
+          <span class="field__label">Admin token</span>
+          <input id="adminToken" name="adminToken" type="password" autocomplete="off" placeholder="Enter admin token">
+        </label>
+        <button class="btn btn-primary" type="submit">Load submissions</button>
+        <p id="adminError" class="form-error" role="alert" aria-live="polite"></p>
+      </form>
+
+      <div id="adminTableWrap" class="admin-table-wrap panel hidden">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Consultant</th>
+              <th>Geo</th>
+              <th>Email</th>
+              <th>Projects</th>
+              <th>Submitted</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <button id="adminLink" class="footer-link" type="button">Admin</button>
+    </footer>
+  </div>
+
+  <template id="projectTemplate">
+    <article class="project-card" data-project-index="" data-expanded="true">
+      <div class="timeline-node" aria-hidden="true"><span class="timeline-node__num"></span></div>
+
+      <button class="project-card__toggle" type="button" aria-expanded="true">
+        <div class="project-card__toggle-left">
+          <span class="project-card__badge">Project <span class="project-number"></span></span>
+          <span class="project-card__preview" data-preview>Untitled project</span>
+        </div>
+        <svg class="project-card__chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="project-card__body">
+        <div class="project-card__toolbar">
+          <button class="btn-remove-project" type="button" aria-label="Remove this project">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Remove
+          </button>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span class="field__label">Customer name <span class="required">*</span></span>
+            <input data-field="customerName" type="text" required maxlength="160" placeholder="Customer or account name">
+          </label>
+          <label class="field">
+            <span class="field__label">Project name <span class="required">*</span></span>
+            <input data-field="projectName" type="text" required maxlength="200" placeholder="Engagement or project title">
+          </label>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span class="field__label">Geo for this project</span>
+            <input data-field="geo" type="text" maxlength="120" placeholder="Defaults to your Geo(s)">
+          </label>
+          <label class="field">
+            <span class="field__label">Cloud / environment</span>
+            <input data-field="cloudProvider" type="text" maxlength="120" placeholder="CDP on AWS/Azure/GCP, DS, on-prem Data Hub">
+          </label>
+        </div>
+
+        <div class="field-grid field-grid--dates">
+          <label class="field">
+            <span class="field__label">From</span>
+            <input data-field="startDate" type="text" maxlength="40" placeholder="Jan 2018">
+          </label>
+          <span class="date-separator" aria-hidden="true">→</span>
+          <label class="field">
+            <span class="field__label">To</span>
+            <input data-field="endDate" type="text" maxlength="40" placeholder="Present">
+          </label>
+        </div>
+
+        <fieldset class="chip-fieldset">
+          <legend class="field__label">Where delivered (CDP)</legend>
+          <div class="chip-grid">
+            <label class="chip"><input type="checkbox" data-field="deployment" value="Data Service (DS)"><span>Data Service (DS)</span></label>
+            <label class="chip"><input type="checkbox" data-field="deployment" value="CDP Public Cloud"><span>CDP Public Cloud</span></label>
+            <label class="chip"><input type="checkbox" data-field="deployment" value="CDP Private Cloud"><span>CDP Private Cloud</span></label>
+            <label class="chip"><input type="checkbox" data-field="deployment" value="On-premise"><span>On-premise</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="chip-fieldset">
+          <legend class="field__label">Cloudera solutions &amp; tools</legend>
+          <div class="chip-grid">
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CDP Platform"><span>CDP Platform</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="DataFlow/NiFi"><span>DataFlow / NiFi</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CDE"><span>CDE (Data Engineering)</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CDW"><span>CDW (Warehouse)</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CML"><span>CML (Machine Learning)</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="CSP/Flink"><span>CSP / Flink</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="Data Lake"><span>Data Lake · Ozone · Iceberg</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="SDX Security"><span>SDX · Ranger · Knox</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="GenAI Agents"><span>GenAI Agents</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="ETL/Spark"><span>ETL / Spark</span></label>
+            <label class="chip chip--orange"><input type="checkbox" data-field="solutionArea" value="App/Solutions"><span>App / Solutions</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="chip-fieldset">
+          <legend class="field__label">Offload / migration targets</legend>
+          <div class="chip-grid">
+            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Databricks"><span>Databricks</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Snowflake"><span>Snowflake</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Teradata"><span>Teradata</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="DataStage"><span>DataStage</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Confluent"><span>Confluent</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Legacy Hadoop"><span>Legacy Hadoop</span></label>
+            <label class="chip chip--navy"><input type="checkbox" data-field="offloadTarget" value="Other"><span>Other</span></label>
+          </div>
+          <label class="field field--compact">
+            <span class="field__label">Other target</span>
+            <input data-field="offloadOther" type="text" maxlength="300" placeholder="Oracle, Redshift, Synapse, Informatica…">
+          </label>
+        </fieldset>
+
+        <div class="field field--polish">
+          <div class="field__label-row">
+            <span class="field__label">Use case / business problem</span>
+            <button type="button" class="btn-polish" data-polish-type="useCase" aria-label="Polish use case with AI">
+              <svg class="btn-polish__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1l1.2 3.8H12L9.4 7.2l1.2 3.8L7 9.6 3.4 11l1.2-3.8L2 4.8h3.8L7 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+              Polish
+            </button>
+          </div>
+          <textarea data-field="useCase" data-polish-type="useCase" rows="3" maxlength="4000" placeholder="What business problem was the customer trying to solve?"></textarea>
+          <p class="polish-feedback hidden" data-polish-feedback aria-live="polite"></p>
+        </div>
+
+        <div class="field field--polish">
+          <div class="field__label-row">
+            <span class="field__label">What you did</span>
+            <button type="button" class="btn-polish" data-polish-type="responsibilities" aria-label="Polish responsibilities with AI">
+              <svg class="btn-polish__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1l1.2 3.8H12L9.4 7.2l1.2 3.8L7 9.6 3.4 11l1.2-3.8L2 4.8h3.8L7 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+              Polish
+            </button>
+          </div>
+          <textarea data-field="responsibilities" data-polish-type="responsibilities" rows="4" maxlength="6000" placeholder="CDP deployment, NiFi flows, CDE pipelines, Ranger policies, migration runbooks, GenAI agent builds…"></textarea>
+          <span class="char-hint" data-char-for="responsibilities"></span>
+          <p class="polish-feedback hidden" data-polish-feedback aria-live="polite"></p>
+        </div>
+
+        <div class="field field--polish">
+          <div class="field__label-row">
+            <span class="field__label">Skills &amp; tools</span>
+            <button type="button" class="btn-polish" data-polish-type="skillsTools" aria-label="Polish skills and tools with AI">
+              <svg class="btn-polish__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1l1.2 3.8H12L9.4 7.2l1.2 3.8L7 9.6 3.4 11l1.2-3.8L2 4.8h3.8L7 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+              Polish
+            </button>
+          </div>
+          <textarea data-field="skillsTools" data-polish-type="skillsTools" rows="2" maxlength="3000" placeholder="CDP, NiFi, Spark, Iceberg, Ozone, Ranger, Knox, CML, Kafka, Hive, Impala…"></textarea>
+          <p class="polish-feedback hidden" data-polish-feedback aria-live="polite"></p>
+        </div>
+
+        <fieldset class="category-fieldset">
+          <legend class="field__label">Primary category <span class="required">*</span></legend>
+          <div class="category-grid">
+            <label class="category-card" data-cat="Platform">
+              <input type="radio" data-field="category" name="" value="Platform" required>
+              <span class="category-card__icon">⚙️</span>
+              <span class="category-card__name">CDP Platform</span>
+              <span class="category-card__desc">Data Hub, SDX, Ranger, Knox, migration, ops</span>
+            </label>
+            <label class="category-card" data-cat="App">
+              <input type="radio" data-field="category" name="" value="App">
+              <span class="category-card__icon">📱</span>
+              <span class="category-card__name">App / Solutions</span>
+              <span class="category-card__desc">CDF apps, streaming, solution delivery</span>
+            </label>
+            <label class="category-card" data-cat="Data Prep/DE">
+              <input type="radio" data-field="category" name="" value="Data Prep/DE">
+              <span class="category-card__icon">🔄</span>
+              <span class="category-card__name">Data Prep / DE</span>
+              <span class="category-card__desc">CDE, NiFi, Spark, Iceberg, Ozone, offloads</span>
+            </label>
+            <label class="category-card" data-cat="AI">
+              <input type="radio" data-field="category" name="" value="AI">
+              <span class="category-card__icon">✨</span>
+              <span class="category-card__name">AI / GenAI</span>
+              <span class="category-card__desc">CML, AI Studios, RAG, GenAI agents</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
