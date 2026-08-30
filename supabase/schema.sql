@@ -26,6 +26,8 @@ create table if not exists public.consultant_projects (
   solution_areas jsonb not null default '[]'::jsonb,
   offload_targets jsonb not null default '[]'::jsonb,
   offload_other text,
+  project_link text,
+  project_link_type text,
   category text not null check (category in ('Platform', 'App', 'Data Prep/DE', 'AI')),
   sort_order integer not null default 0,
   created_at timestamptz not null default now()

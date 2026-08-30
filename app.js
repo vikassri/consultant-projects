@@ -386,6 +386,18 @@ function bindCardInteractions(card) {
   })
 }
 
+function bindProjectRadioGroups(card, index) {
+  const categoryName = `category-${index}`
+  card.querySelectorAll('[data-field="category"]').forEach((input) => {
+    input.name = categoryName
+  })
+
+  const linkTypeName = `projectLinkType-${index}`
+  card.querySelectorAll('[data-field="projectLinkType"]').forEach((input) => {
+    input.name = linkTypeName
+  })
+}
+
 function createProjectCard({ collapseOthers = false } = {}) {
   projectCount += 1
   const index = projectCount
@@ -396,10 +408,7 @@ function createProjectCard({ collapseOthers = false } = {}) {
   card.querySelector('.project-number').textContent = String(index)
   card.querySelector('.timeline-node__num').textContent = String(index)
 
-  const radioName = `category-${index}`
-  card.querySelectorAll('[data-field="category"]').forEach((input) => {
-    input.name = radioName
-  })
+  bindProjectRadioGroups(card, index)
 
   if (collapseOthers) {
     projectsContainer.querySelectorAll('.project-card').forEach((existing) => {
@@ -446,10 +455,7 @@ function renumberProjects() {
     card.querySelector('.project-number').textContent = String(number)
     card.querySelector('.timeline-node__num').textContent = String(number)
     card.dataset.projectIndex = String(number)
-    const radioName = `category-${number}`
-    card.querySelectorAll('[data-field="category"]').forEach((input) => {
-      input.name = radioName
-    })
+    bindProjectRadioGroups(card, number)
     updateCardPreview(card)
   })
   projectCount = projectsContainer.querySelectorAll('.project-card').length
@@ -496,6 +502,8 @@ function readProjectFromCard(card) {
     solutionAreas: getCheckedValues(card, 'solutionArea'),
     offloadTargets: getCheckedValues(card, 'offloadTarget'),
     offloadOther: getValue('offloadOther'),
+    projectLink: getValue('projectLink'),
+    projectLinkType: getValue('projectLinkType'),
     category: getValue('category'),
   }
 }
@@ -618,32 +626,41 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;')
 }
 
-function renderProjectDetails(projects) {
-  return projects
-    .map(
-      (project) => `
-        <div class="project-detail-item">
-          <h4>${escapeHtml(project.projectName)} — ${escapeHtml(project.customerName)}</h4>
-          <p>${escapeHtml(project.startDate || '?')} → ${escapeHtml(project.endDate || '?')}</p>
-          ${project.geo ? `<p><strong>Geo:</strong> ${escapeHtml(project.geo)}</p>` : ''}
-          ${project.cloudProvider ? `<p><strong>Environment:</strong> ${escapeHtml(project.cloudProvider)}</p>` : ''}
-          ${project.deploymentEnvironments?.length ? `<p><strong>Delivered on:</strong> ${escapeHtml(formatList(project.deploymentEnvironments))}</p>` : ''}
-          ${project.solutionAreas?.length ? `<p><strong>Solutions:</strong> ${escapeHtml(formatList(project.solutionAreas))}</p>` : ''}
-          ${project.offloadTargets?.length || project.offloadOther ? `<p><strong>Offloads:</strong> ${escapeHtml(formatList([...(project.offloadTargets || []), project.offloadOther].filter(Boolean)))}</p>` : ''}
-          ${project.useCase ? `<p><strong>Use case:</strong> ${escapeHtml(project.useCase)}</p>` : ''}
-          ${project.responsibilities ? `<p><strong>Did:</strong> ${escapeHtml(project.responsibilities)}</p>` : ''}
-          ${project.skillsTools ? `<p><strong>Skills:</strong> ${escapeHtml(project.skillsTools)}</p>` : ''}
-          <span class="tag">${escapeHtml(project.category)}</span>
-        </div>
-      `
-    )
-    .join('')
+const ADMIN_TOKEN_KEY = 'consultantProjectsAdminToken'
+
+function saveAdminToken(token) {
+  if (!token) return
+  localStorage.setItem(ADMIN_TOKEN_KEY, token)
+  sessionStorage.removeItem('adminToken')
+}
+
+function getAdminToken() {
+  const stored = localStorage.getItem(ADMIN_TOKEN_KEY)
+  if (stored) return stored
+  const legacy = sessionStorage.getItem('adminToken')
+  if (legacy) {
+    saveAdminToken(legacy)
+    return legacy
+  }
+  return ''
+}
+
+function openPortfolioPage(submissionId) {
+  const token = adminTokenInput.value.trim() || getAdminToken()
+  if (token) saveAdminToken(token)
+
+  const url = new URL('portfolio.html', window.location.href)
+  url.searchParams.set('id', String(submissionId))
+  if (token) {
+    url.hash = `token=${encodeURIComponent(token)}`
+  }
+
+  window.open(url.toString(), '_blank', 'noopener,noreferrer')
 }
 
 function renderAdminTable(submissions) {
   adminTableBody.innerHTML = submissions
     .map((submission) => {
-      const detailId = `detail-${submission.id}`
       return `
         <tr>
           <td>${escapeHtml(submission.employeeName)}</td>
@@ -652,31 +669,17 @@ function renderAdminTable(submissions) {
           <td>${submission.projects.length}</td>
           <td>${formatDate(submission.submittedAt)}</td>
           <td>
-            <button class="expand-btn" type="button" data-target="${detailId}" aria-expanded="false">
-              View projects
+            <button class="btn-view-portfolio" type="button" data-id="${submission.id}" aria-label="View ${escapeHtml(submission.employeeName)} portfolio in new tab">
+              View portfolio →
             </button>
-          </td>
-        </tr>
-        <tr id="${detailId}" class="project-detail-row hidden">
-          <td colspan="6">
-            <div class="project-detail-inner">
-              ${submission.notes ? `<p><strong>Notes:</strong> ${escapeHtml(submission.notes)}</p>` : ''}
-              ${renderProjectDetails(submission.projects)}
-            </div>
           </td>
         </tr>
       `
     })
     .join('')
 
-  adminTableBody.querySelectorAll('.expand-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const row = document.getElementById(btn.dataset.target)
-      const isHidden = row.classList.contains('hidden')
-      row.classList.toggle('hidden')
-      btn.setAttribute('aria-expanded', String(isHidden))
-      btn.textContent = isHidden ? 'Hide projects' : 'View projects'
-    })
+  adminTableBody.querySelectorAll('.btn-view-portfolio').forEach((btn) => {
+    btn.addEventListener('click', () => openPortfolioPage(btn.dataset.id))
   })
 }
 
@@ -685,7 +688,7 @@ function exportCsv(submissions) {
     'Employee Name', 'Employee Email', 'Primary Geo', 'Submitted At',
     'Customer Name', 'Project Name', 'Project Geo', 'Cloud Provider',
     'Deployment (DS/Cloud/On-prem)', 'Solution Areas', 'Offload Targets', 'Offload Other',
-    'From Date', 'To Date', 'Use Case', 'Responsibilities', 'Skills/Tools', 'Category',
+    'Project Link Type', 'Project Link', 'From Date', 'To Date', 'Use Case', 'Responsibilities', 'Skills/Tools', 'Category',
   ]
 
   const rows = [headers]
@@ -696,7 +699,8 @@ function exportCsv(submissions) {
         submission.submittedAt || '', project.customerName, project.projectName,
         project.geo || '', project.cloudProvider || '',
         formatList(project.deploymentEnvironments), formatList(project.solutionAreas),
-        formatList(project.offloadTargets), project.offloadOther || '',
+        formatList(project.offloadTargets), project.offloadOther || '', project.projectLinkType || '',
+        project.projectLink || '',
         project.startDate || '', project.endDate || '', project.useCase || '',
         project.responsibilities || '', project.skillsTools || '', project.category,
       ])
@@ -736,6 +740,7 @@ async function handleAdminLogin(event) {
 
   try {
     const submissions = await loadAdminSubmissions(token)
+    saveAdminToken(token)
     adminSubmissions = submissions
     adminTableWrap.classList.remove('hidden')
     exportCsvBtn.disabled = submissions.length === 0
@@ -764,6 +769,11 @@ exportCsvBtn.addEventListener('click', () => exportCsv(adminSubmissions))
 })
 
 if (window.location.hash === '#admin') showScreen('admin')
+
+const savedAdminToken = getAdminToken()
+if (savedAdminToken && adminTokenInput) {
+  adminTokenInput.value = savedAdminToken
+}
 
 bindPolishControls(document)
 checkPolishStatus().then(() => {

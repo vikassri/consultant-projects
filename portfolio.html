@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consultant Portfolio · Cloudera PS</title>
+  <meta name="description" content="Consultant project portfolio view">
+  <link rel="icon" href="cdp-icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body class="portfolio-page">
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--orange"></div>
+    <div class="ambient-orb ambient-orb--navy"></div>
+  </div>
+
+  <div class="portfolio-app">
+    <header class="site-header site-header--portfolio">
+      <a href="index.html" class="brand-mark" aria-label="Cloudera">
+        <img src="cloudera-logo.png" alt="Cloudera" class="cloudera-logo">
+      </a>
+    </header>
+
+    <header class="portfolio-toolbar">
+      <a href="index.html#admin" class="portfolio-back">← Admin</a>
+      <button id="printBtn" class="btn btn-ghost btn--sm" type="button">Print / PDF</button>
+    </header>
+
+    <div id="portfolioLoading" class="portfolio-state">
+      <div class="portfolio-spinner" aria-hidden="true"></div>
+      <p>Loading portfolio…</p>
+    </div>
+
+    <div id="portfolioError" class="portfolio-state hidden">
+      <div class="portfolio-state__card">
+        <h1 id="portfolioErrorTitle">Admin sign in required</h1>
+        <p id="portfolioErrorMessage">Enter your admin token below, or open this page from the admin table.</p>
+        <form id="portfolioLoginForm" class="portfolio-login">
+          <label class="field" for="portfolioAdminToken">
+            <span class="field__label">Admin token</span>
+            <input id="portfolioAdminToken" name="adminToken" type="password" autocomplete="off" placeholder="Enter admin token">
+          </label>
+          <button class="btn btn-primary" type="submit">Load portfolio</button>
+        </form>
+        <a id="portfolioAdminLink" href="index.html#admin" class="btn btn-ghost hidden">← Back to admin</a>
+        <p id="portfolioLoginError" class="form-error" role="alert" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <main id="portfolioContent" class="portfolio-content hidden" aria-live="polite"></main>
+  </div>
+
+  <script src="portfolio.js?v=3" defer></script>
+</body>
+</html>

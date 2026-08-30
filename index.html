@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cloudera PS · Consultant Project Portfolio</title>
   <meta name="description" content="Cloudera Professional Services — share your CDP project history.">
+  <link rel="icon" href="cdp-icon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -18,12 +19,11 @@
 
   <div class="app">
     <header class="site-header">
-      <div class="brand-mark" aria-hidden="true">
-        <span class="brand-dot"></span>
-        <span class="brand-wordmark">Cloudera</span>
-      </div>
+      <a href="index.html" class="brand-mark" aria-label="Cloudera">
+        <img src="cloudera-logo.png" alt="Cloudera" class="cloudera-logo">
+      </a>
       <p class="eyebrow">Professional Services</p>
-      <h1 class="hero-title">Consultant project<br><em>portfolio</em></h1>
+      <h1 class="hero-title">Consultant projects <em>portfolio</em></h1>
       <p class="subtitle">CDP engagements across Data Service, public cloud, and on-prem — capture every project you remember.</p>
     </header>
 
@@ -171,7 +171,7 @@
               <th>Email</th>
               <th>Projects</th>
               <th>Submitted</th>
-              <th></th>
+              <th>Portfolio</th>
             </tr>
           </thead>
           <tbody id="adminTableBody"></tbody>
@@ -307,6 +307,22 @@
           <p class="polish-feedback hidden" data-polish-feedback aria-live="polite"></p>
         </div>
 
+        <fieldset class="chip-fieldset link-fieldset">
+          <legend class="field__label">Project link <span class="optional">optional</span></legend>
+          <p class="field__hint link-fieldset__hint">Choose link type, then paste the full URL or internal path</p>
+          <div class="chip-grid">
+            <label class="chip chip--link"><input type="radio" data-field="projectLinkType" name="" value="GitHub"><span>GitHub</span></label>
+            <label class="chip chip--link"><input type="radio" data-field="projectLinkType" name="" value="SharePoint / Private"><span>SharePoint / Private</span></label>
+            <label class="chip chip--link"><input type="radio" data-field="projectLinkType" name="" value="Confluence / Wiki"><span>Confluence / Wiki</span></label>
+            <label class="chip chip--link"><input type="radio" data-field="projectLinkType" name="" value="Online drive"><span>Online drive</span></label>
+            <label class="chip chip--link"><input type="radio" data-field="projectLinkType" name="" value="Other"><span>Other</span></label>
+          </div>
+          <label class="field link-field__url">
+            <span class="field__label">Link URL or path</span>
+            <textarea data-field="projectLink" rows="2" maxlength="500" placeholder="https://github.com/org/repo · SharePoint folder · Confluence page · Google Drive link…"></textarea>
+          </label>
+        </fieldset>
+
         <div class="field field--polish">
           <div class="field__label-row">
             <span class="field__label">Skills &amp; tools</span>
@@ -352,6 +368,6 @@
     </article>
   </template>
 
-  <script src="app.js" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>
