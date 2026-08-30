@@ -595,6 +595,15 @@ textarea::-webkit-scrollbar-thumb:hover,
 
 .btn-polish-revert:hover { color: var(--ink); }
 
+.polish-min-hint {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: #718096;
+}
+
+.polish-min-hint.hidden { display: none; }
+
 .polish-credits {
   margin: 0.75rem 0 0;
   font-size: 0.78rem;

@@ -33,8 +33,17 @@ let projectCount = 0
 let adminSubmissions = []
 let polishEnabled = false
 let polishSessionToken = sessionStorage.getItem('polishSessionToken') || ''
-let polishLimits = { minChars: 20, minWords: 4, cooldownMs: 8000, maxPerSession: 12 }
-let polishRemaining = { session: 12, cooldownMs: 0 }
+let polishLimits = {
+  minChars: 20,
+  minWords: 4,
+  cooldownMs: 8000,
+  maxPerSession: 5,
+  fieldLimits: {
+    notes: { minChars: 10, minWords: 2 },
+    default: { minChars: 20, minWords: 4 },
+  },
+}
+let polishRemaining = { session: 5, cooldownMs: 0 }
 let polishCooldownTimer = null
 
 function countWords(text) {
@@ -47,6 +56,12 @@ function savePolishSession(token) {
   sessionStorage.setItem('polishSessionToken', token)
 }
 
+function getPolishMinForField(fieldType) {
+  const fieldLimits = polishLimits.fieldLimits?.[fieldType] || polishLimits.fieldLimits?.default
+  if (fieldLimits) return fieldLimits
+  return { minChars: polishLimits.minChars, minWords: polishLimits.minWords }
+}
+
 function updatePolishCreditsUi() {
   const creditsEl = document.getElementById('polishCredits')
   if (creditsEl) {
@@ -56,21 +71,29 @@ function updatePolishCreditsUi() {
 
   const canPolish = polishEnabled && polishRemaining.session > 0 && polishRemaining.cooldownMs <= 0
   document.querySelectorAll('.btn-polish').forEach((btn) => {
-    const wrap = btn.closest('.field--polish')
+    const fieldType = btn.dataset.polishType || ''
     const textarea = findPolishTextarea(btn)
     const text = textarea?.value.trim() || ''
-    const meetsMin =
-      text.length >= polishLimits.minChars && countWords(text) >= polishLimits.minWords
+    const mins = getPolishMinForField(fieldType)
+    const meetsMin = text.length >= mins.minChars && countWords(text) >= mins.minWords
     btn.disabled = !canPolish || !meetsMin
     btn.title = !polishEnabled
-      ? 'AI polish not configured on server'
+      ? 'AI polish not configured on server (set GROQ_API_KEY)'
       : polishRemaining.session <= 0
         ? 'No polish credits remaining — edit manually or submit'
         : polishRemaining.cooldownMs > 0
           ? `Wait ${Math.ceil(polishRemaining.cooldownMs / 1000)}s before next polish`
           : !meetsMin
-            ? `Write at least ${polishLimits.minWords} words (${polishLimits.minChars}+ chars) to enable polish`
+            ? `Write at least ${mins.minWords} words (${mins.minChars}+ chars) to enable polish`
             : 'Rewrite with AI to be more professional and clear'
+
+    const hint = btn.closest('.field--polish')?.querySelector('[data-polish-min-hint]')
+    if (hint) {
+      hint.textContent = canPolish && !meetsMin
+        ? `Polish unlocks at ${mins.minWords}+ words (${mins.minChars}+ characters).`
+        : ''
+      hint.classList.toggle('hidden', !canPolish || meetsMin)
+    }
   })
 }
 
@@ -97,7 +120,10 @@ async function refreshPolishSession() {
 
   polishEnabled = Boolean(data.enabled)
   if (data.sessionToken) savePolishSession(data.sessionToken)
-  if (data.limits) polishLimits = { ...polishLimits, ...data.limits }
+  if (data.limits) {
+    polishLimits = { ...polishLimits, ...data.limits }
+    if (data.limits.fieldLimits) polishLimits.fieldLimits = data.limits.fieldLimits
+  }
   if (data.remaining) {
     polishRemaining.session = data.remaining.session ?? polishRemaining.session
     if (data.remaining.cooldownMs > 0) startPolishCooldown(data.remaining.cooldownMs)
@@ -145,10 +171,11 @@ async function handlePolishClick(button) {
   if (!textarea || !fieldType) return
 
   const text = textarea.value.trim()
-  if (text.length < polishLimits.minChars || countWords(text) < polishLimits.minWords) {
+  const mins = getPolishMinForField(fieldType)
+  if (text.length < mins.minChars || countWords(text) < mins.minWords) {
     showPolishFeedback(
       wrap,
-      `Write at least ${polishLimits.minWords} words (${polishLimits.minChars}+ characters) before polishing.`,
+      `Write at least ${mins.minWords} words (${mins.minChars}+ characters) before polishing.`,
       'error'
     )
     textarea.focus()

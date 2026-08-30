@@ -54,11 +54,12 @@ Server-enforced limits (configurable via env):
 
 | Rule | Default |
 |------|---------|
-| Credits per browser session | 12 |
+| Credits per browser session | 5 |
 | Polishes per exact text version | 2 |
 | Cooldown between requests | 8 seconds |
 | Hourly limit per IP | 40 |
-| Minimum input | 20 chars, 4 words |
+| Minimum input (project fields) | 20 chars, 4 words |
+| Minimum input (background notes) | 10 chars, 2 words |
 | Session binding | Signed token tied to IP, 4-hour TTL |
 
 Set `POLISH_SIGNING_SECRET` in production (falls back to `ADMIN_TOKEN`).
